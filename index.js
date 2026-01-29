@@ -1,33 +1,38 @@
 import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
 
 const server = http.createServer((req, res) => {
 	const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
-	const pathname = parsedUrl.pathname;
+	let pathname = parsedUrl.pathname;
 	const method = req.method;
+
+	const dirname = import.meta.dirname;
 
 	if (method === "GET") {
 		if (pathname === "/") {
-			res.writeHead(200, { "Content-Type": "text/plain" });
-			res.end("Welcome to the Home page!");
-			return;
+			pathname = "/index.html";
 		}
 
-		if (pathname === "/about") {
-			res.writeHead(200, { "Content-Type": "text/plain" });
-			res.end("This is the About page.");
-			return;
-		}
+		const filePath = path.join(dirname, "pages", pathname);
+		const path404 = "./404.html";
 
-		if (pathname === "/contact-me") {
-			res.writeHead(200, { "Content-Type": "text/plain" });
-			res.end("This is the Contact page.");
-			return;
-		}
+		fs.readFile(filePath, (err, data) => {
+			if (err) {
+				const notFoundPath = path.join(dirname, "pages", "404.html");
+
+				fs.readFile(notFoundPath, (err404, data404) => {
+					res.writeHead(404, { "Content-Type": "text/html" });
+					res.end(data404);
+				});
+
+				return;
+			}
+
+			res.writeHead(200, { "Content-Type": "text/html" });
+			res.end(data);
+		});
 	}
-
-	// 404 for everything else
-	res.writeHead(404, { "Content-Type": "text/plain" });
-	res.end("404 - Page not found");
 });
 
 server.listen(8080, () => {
