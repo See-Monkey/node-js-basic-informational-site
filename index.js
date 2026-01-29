@@ -29,7 +29,12 @@ const server = http.createServer((req, res) => {
 				return;
 			}
 
-			res.writeHead(200, { "Content-Type": "text/html" });
+			let contentType = "text/html";
+			if (pathname.endsWith(".css")) {
+				contentType = "text/css";
+			}
+
+			res.writeHead(200, { "Content-Type": contentType });
 			res.end(data);
 		});
 	}
